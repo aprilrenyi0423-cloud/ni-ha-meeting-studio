@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="面向高校与科研团队的多智能体协作助手：会议纪要、原文溯源、分歧识别、待办闭环与长文本分段提炼。"
+    />
+    <meta name="theme-color" content="#0d9488" />
+    <title>小镇议事厅 · 多智能体协作工作台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="协作设置">
+        <div class="sidebar-top">
+          <a class="brand" href="#mainContent" aria-label="小镇议事厅首页">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path d="M5 14 16 5l11 9v12H5Z"></path>
+                <path d="M11 26v-7h10v7M9 14h14"></path>
+              </svg>
+            </span>
+            <span class="brand-copy">
+              <strong>小镇议事厅</strong>
+              <small>AGENT RESEARCH DESK</small>
+            </span>
+          </a>
+          <button class="icon-button sidebar-close" id="closeSidebarBtn" type="button" aria-label="关闭设置面板">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <section class="side-section" aria-labelledby="engineTitle">
+            <div class="side-section-title">
+              <span id="engineTitle">协作引擎</span>
+              <span class="status-chip"><i></i>可用</span>
+            </div>
+            <div class="engine-switch" role="radiogroup" aria-label="选择协作引擎">
+              <label class="engine-option active" data-engine-option="local">
+                <input id="engineLocal" type="radio" name="engineMode" value="local" checked />
+                <span class="engine-option-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M3 19h18"></path>
+                  </svg>
+                </span>
+                <span><strong>本地协作</strong><small>无需 Key · 快速可用</small></span>
+                <i class="radio-dot" aria-hidden="true"></i>
+              </label>
+              <label class="engine-option" data-engine-option="api">
+                <input id="engineApi" type="radio" name="engineMode" value="api" />
+                <span class="engine-option-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </span>
+                <span><strong>模型 API</strong><small>深度推理 · 自主配置</small></span>
+                <i class="radio-dot" aria-hidden="true"></i>
+              </label>
+            </div>
+
+            <div class="api-config-group" id="apiConfigGroup" hidden>
+              <label class="field-label" for="apiKey">API Key</label>
+              <div class="password-field">
+                <input
+                  id="apiKey"
+                  type="password"
+                  placeholder="sk-••••••••••••"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="apiKeyHelp"
+                />
+                <button class="field-action" id="toggleKeyBtn" type="button" aria-label="显示 API Key">
+                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                    <circle cx="12" cy="12" r="2.6"></circle>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.2 2.8M6.3 6.4C3.8 8.2 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-help" id="apiKeyHelp">默认只保存在当前页面；可在配置预设中选择是否记住。</p>
+
+              <label class="field-label" for="baseUrl">Base URL</label>
+              <input class="text-field" id="baseUrl" type="url" value="https://api.openai.com/v1" autocomplete="off" spellcheck="false" />
+
+              <label class="field-label" for="modelName">模型</label>
+              <div class="select-wrap">
+                <input class="text-field" id="modelName" list="modelOptions" value="gpt-4o-mini" autocomplete="off" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9 5 5 5-5"></path></svg>
+              </div>
+              <datalist id="modelOptions">
+                <option value="gpt-4o-mini"></option>
+                <option value="gpt-4o"></option>
+                <option value="deepseek-chat"></option>
+                <option value="qwen-plus"></option>
+              </datalist>
+
+              <div class="preset-block">
+                <div class="preset-row">
+                  <select id="presetSelect" class="mini-select" aria-label="已保存的 API 配置">
+                    <option value="">选择配置预设</option>
+                  </select>
+                  <button class="mini-icon-button" id="savePresetBtn" type="button" aria-label="保存当前 API 配置" title="保存当前配置">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l2 2v14H5zM8 4v6h8V4M8 16h8"></path></svg>
+                  </button>
+                  <button class="mini-icon-button" id="deletePresetBtn" type="button" aria-label="删除当前配置" title="删除当前配置">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"></path></svg>
+                  </button>
+                </div>
+                <label class="mini-check-row" for="rememberKey">
+                  <input id="rememberKey" type="checkbox" />
+                  <span>保存预设时同时记住 Key</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="side-section" aria-labelledby="agentConfigTitle">
+            <div class="side-section-title">
+              <span id="agentConfigTitle">智能体侧重点</span>
+              <span class="side-count">04</span>
+            </div>
+            <div class="role-settings">
+              <details class="role-setting" open>
+                <summary>
+                  <span class="role-number role-retriever">01</span>
+                  <span><strong>检索员</strong><small data-role-summary="retriever">证据优先</small></span>
+                </summary>
+                <label>侧重点
+                  <select data-role-profile="retriever">
+                    <option value="evidence">证据优先</option>
+                    <option value="balanced">均衡摘要</option>
+                    <option value="risk">风险敏感</option>
+                  </select>
+                </label>
+                <label>补充指令
+                  <input data-role-instruction="retriever" placeholder="例如：重点提取人名与数字" />
+                </label>
+              </details>
+              <details class="role-setting">
+                <summary>
+                  <span class="role-number role-summarizer">02</span>
+                  <span><strong>总结员</strong><small data-role-summary="summarizer">标准纪要</small></span>
+                </summary>
+                <label>侧重点
+                  <select data-role-profile="summarizer">
+                    <option value="standard">标准纪要</option>
+                    <option value="brief">精简摘要</option>
+                    <option value="detailed">详实归档</option>
+                  </select>
+                </label>
+                <label>补充指令
+                  <input data-role-instruction="summarizer" placeholder="例如：强调决策与风险" />
+                </label>
+              </details>
+              <details class="role-setting">
+                <summary>
+                  <span class="role-number role-tasker">03</span>
+                  <span><strong>任务拆解员</strong><small data-role-summary="tasker">负责人优先</small></span>
+                </summary>
+                <label>侧重点
+                  <select data-role-profile="tasker">
+                    <option value="owner">负责人优先</option>
+                    <option value="deadline">截止时间优先</option>
+                    <option value="action">行动粒度优先</option>
+                  </select>
+                </label>
+                <label>补充指令
+                  <input data-role-instruction="tasker" placeholder="例如：把大型任务拆成 2 小时内可执行步骤" />
+                </label>
+              </details>
+              <details class="role-setting">
+                <summary>
+                  <span class="role-number role-reviewer">04</span>
+                  <span><strong>检查员</strong><small data-role-summary="reviewer">标准检查</small></span>
+                </summary>
+                <label>侧重点
+                  <select data-role-profile="reviewer">
+                    <option value="standard">标准检查</option>
+                    <option value="skeptical">风险挑刺</option>
+                    <option value="conflict">分歧聚焦</option>
+                  </select>
+                </label>
+                <label>补充指令
+                  <input data-role-instruction="reviewer" placeholder="例如：重点检查日期冲突和无依据结论" />
+                </label>
+              </details>
+            </div>
+          </section>
+
+          <section class="side-section" aria-labelledby="preferenceTitle">
+            <div class="side-section-title"><span id="preferenceTitle">输出偏好</span></div>
+            <label class="switch-row" for="showTrace">
+              <span><strong>展示协作过程</strong><small>查看每位智能体的中间输出</small></span>
+              <input id="showTrace" type="checkbox" checked />
+              <span class="switch" aria-hidden="true"><i></i></span>
+            </label>
+            <label class="switch-row" for="streamEnabled">
+              <span><strong>流式输出</strong><small>API 模式逐字显示并统计消耗</small></span>
+              <input id="streamEnabled" type="checkbox" checked />
+              <span class="switch" aria-hidden="true"><i></i></span>
+            </label>
+          </section>
+
+          <section class="side-section help-section">
+            <div class="side-section-title"><span>使用建议</span></div>
+            <ol class="guide-list">
+              <li><span>01</span><p>选择场景模板并导入原文</p></li>
+              <li><span>02</span><p>按需调整角色侧重点</p></li>
+              <li><span>03</span><p>通过引用核验事实并闭环任务</p></li>
+            </ol>
+          </section>
+        </div>
+
+        <div class="privacy-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="3"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"></path>
+          </svg>
+          <div><strong>会话优先</strong><p>原文与结果默认不留存；仅配置预设会按需保存。</p></div>
+        </div>
+      </aside>
+
+      <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="关闭设置面板"></button>
+
+      <main class="main-content" id="mainContent">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenuBtn" type="button" aria-label="打开设置面板" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          </button>
+          <div class="topbar-title">
+            <span class="status-pulse"></span>
+            <span>议事工作台</span>
+            <span class="topbar-divider"></span>
+            <span class="topbar-muted">研究协作空间</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="topbar-action" id="exportSessionBtn" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v11M8 10l4 4 4-4M5 17v3h14v-3"></path>
+              </svg>
+              导出会话包
+            </button>
+            <button class="topbar-action compact-action" id="openGuideBtn" type="button" aria-label="打开功能说明">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9.8 9a2.4 2.4 0 1 1 3.8 2c-.9.6-1.6 1.2-1.6 2.5M12 17h.01"></path>
+              </svg>
+              说明
+            </button>
+            <span class="session-badge"><i></i>仅当前会话</span>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="hero-stage" aria-labelledby="pageTitle">
+            <div class="hero-ambient" aria-hidden="true">
+              <span class="ambient-orb ambient-orb-a"></span>
+              <span class="ambient-orb ambient-orb-b"></span>
+              <span class="ambient-grid"></span>
+            </div>
+            <div class="hero-content">
+              <p class="hero-kicker"><span>AI COLLABORATION</span> / 四个角色，一条清晰的工作路径</p>
+              <h1 id="pageTitle">让讨论停下来，<span>让行动开始。</span></h1>
+              <p class="hero-lead">
+                四位智能体分工阅读、提炼、拆解与复核。你只需要带来一段讨论，然后开始工作。
+              </p>
+              <div class="hero-cta-row">
+                <button class="hero-cta" id="heroStartBtn" type="button">
+                  开始工作
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+                </button>
+                <button class="hero-ghost-button" id="heroSampleBtn" type="button">先看看示例</button>
+              </div>
+              <div class="hero-foot">
+                <label class="template-control" for="templateSelect">
+                  <span>场景模板</span>
+                  <select id="templateSelect">
+                    <option value="meeting">常规会议讨论</option>
+                    <option value="research">组会 / 科研讨论</option>
+                    <option value="review">项目评审</option>
+                    <option value="retrospective">课程 / 实验复盘</option>
+                  </select>
+                </label>
+                <div class="hero-metrics" aria-label="当前工作区统计">
+                  <div><strong id="metricChars">0</strong><span>输入字符</span></div>
+                  <div><strong id="metricCitations">0</strong><span>证据引用</span></div>
+                  <div><strong id="metricTasks">0</strong><span>行动项</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="agent-stage" role="img" aria-label="检索员、总结员、任务拆解员和检查员正在围绕工作台协作">
+              <div class="stage-halo" aria-hidden="true"></div>
+              <div class="stage-ring stage-ring-a" aria-hidden="true"></div>
+              <div class="stage-ring stage-ring-b" aria-hidden="true"></div>
+              <div class="stage-grid-plane" aria-hidden="true"></div>
+              <div class="hero-agent agent-1">
+                <span class="agent-bubble">证据在这</span>
+                <svg viewBox="0 0 92 116" aria-hidden="true">
+                  <ellipse cx="46" cy="108" rx="26" ry="5" fill="rgba(15,47,43,.12)"/>
+                  <circle cx="46" cy="30" r="21" fill="#f4c982"/>
+                  <path d="M26 31c2-19 13-26 23-25 10 1 20 8 20 25-6-6-14-8-21-8-10 0-17 3-22 8Z" fill="#254d42"/>
+                  <circle cx="39" cy="32" r="1.7" fill="#173d31"/><circle cx="54" cy="32" r="1.7" fill="#173d31"/>
+                  <path d="M41 39c3 3 7 3 10 0" fill="none" stroke="#8b5e42" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M24 92c1-25 9-39 22-39s22 14 23 39c0 7-9 11-23 11s-23-4-23-11Z" fill="#f4c982"/>
+                  <path d="M37 57h18l4 24H33Z" fill="#fff7e8"/>
+                  <circle cx="35" cy="68" r="4" fill="#0d9488"/><path d="m33.2 68 1.3 1.3 2.2-2.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M29 68c-8 5-12 12-14 21M64 68c7 5 10 12 12 20" fill="none" stroke="#f4c982" stroke-width="7" stroke-linecap="round"/>
+                </svg>
+                <span class="agent-role">检索员</span>
+              </div>
+              <div class="hero-agent agent-2">
+                <span class="agent-bubble">归纳共识</span>
+                <svg viewBox="0 0 92 116" aria-hidden="true">
+                  <ellipse cx="46" cy="108" rx="26" ry="5" fill="rgba(15,47,43,.12)"/>
+                  <circle cx="46" cy="30" r="21" fill="#b9d7b2"/>
+                  <path d="M25 28c3-18 14-24 26-22 9 1 17 8 17 22-8-3-17-2-24 1-7 3-13 2-19-1Z" fill="#3c6b55"/>
+                  <circle cx="39" cy="32" r="1.7" fill="#173d31"/><circle cx="54" cy="32" r="1.7" fill="#173d31"/>
+                  <path d="M41 39c3 2 7 2 10 0" fill="none" stroke="#6e4f3c" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M24 92c1-25 9-39 22-39s22 14 23 39c0 7-9 11-23 11s-23-4-23-11Z" fill="#b9d7b2"/>
+                  <path d="M36 57h20l-2 29H38Z" fill="#f5fff4"/>
+                  <path d="M40 66h12M40 71h9M40 76h12" stroke="#5a8a71" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M29 68c-7 5-10 12-12 21M64 68c7 5 10 12 12 20" fill="none" stroke="#b9d7b2" stroke-width="7" stroke-linecap="round"/>
+                </svg>
+                <span class="agent-role">总结员</span>
+              </div>
+              <div class="hero-agent agent-3">
+                <span class="agent-bubble">拆成行动</span>
+                <svg viewBox="0 0 92 116" aria-hidden="true">
+                  <ellipse cx="46" cy="108" rx="26" ry="5" fill="rgba(15,47,43,.12)"/>
+                  <circle cx="46" cy="30" r="21" fill="#eda98e"/>
+                  <path d="M26 29c0-16 10-24 22-24 14 0 22 9 21 24-6-5-12-7-22-7s-16 2-21 7Z" fill="#7d4737"/>
+                  <circle cx="39" cy="32" r="1.7" fill="#173d31"/><circle cx="54" cy="32" r="1.7" fill="#173d31"/>
+                  <path d="M41 39c3 3 7 3 10 0" fill="none" stroke="#7b4938" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M24 92c1-25 9-39 22-39s22 14 23 39c0 7-9 11-23 11s-23-4-23-11Z" fill="#eda98e"/>
+                  <path d="M37 57h18l3 25H34Z" fill="#fff6ef"/>
+                  <rect x="38" y="65" width="16" height="12" rx="2" fill="none" stroke="#a95b45" stroke-width="1.5"/>
+                  <path d="m41 71 2 2 5-5" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M29 68c-8 4-12 11-14 20M64 68c8 4 12 10 14 18" fill="none" stroke="#eda98e" stroke-width="7" stroke-linecap="round"/>
+                </svg>
+                <span class="agent-role">任务拆解员</span>
+              </div>
+              <div class="hero-agent agent-4">
+                <span class="agent-bubble">再核一遍</span>
+                <svg viewBox="0 0 92 116" aria-hidden="true">
+                  <ellipse cx="46" cy="108" rx="26" ry="5" fill="rgba(15,47,43,.12)"/>
+                  <circle cx="46" cy="30" r="21" fill="#b8d3df"/>
+                  <path d="M25 29c1-17 11-24 23-24 11 0 20 8 20 24-4-5-9-7-15-7-10 0-18 2-28 7Z" fill="#34566a"/>
+                  <circle cx="39" cy="32" r="1.7" fill="#173d31"/><circle cx="54" cy="32" r="1.7" fill="#173d31"/>
+                  <path d="M41 39c3 2 7 2 10 0" fill="none" stroke="#5a6f7c" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M24 92c1-25 9-39 22-39s22 14 23 39c0 7-9 11-23 11s-23-4-23-11Z" fill="#b8d3df"/>
+                  <path d="M37 58h18l3 27H34Z" fill="#f5fbff"/>
+                  <path d="m46 64 7 3v7c0 5-3 9-7 11-4-2-7-6-7-11v-7Z" fill="#dceef5" stroke="#5f8b9f" stroke-width="1.3"/>
+                  <path d="m43 74 2 2 4-4" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M29 68c-8 4-12 11-14 20M64 68c8 4 12 10 14 18" fill="none" stroke="#b8d3df" stroke-width="7" stroke-linecap="round"/>
+                </svg>
+                <span class="agent-role">检查员</span>
+              </div>
+              <div class="stage-hub" aria-hidden="true">
+                <span class="hub-pulse"></span>
+                <span class="hub-core">
+                  <strong>4</strong>
+                  <small>AGENTS</small>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="pipeline-card" aria-labelledby="pipelineTitle">
+            <div class="pipeline-heading">
+              <div>
+                <p class="section-kicker" id="pipelineTitle">协作链路</p>
+                <p>读取证据 → 编织共识 → 落实行动 → 独立复核</p>
+              </div>
+              <span class="pipeline-summary" id="pipelineSummary">等待开始</span>
+            </div>
+            <div class="agent-pipeline" id="agentPipeline" aria-live="polite">
+              <div class="agent-node" data-agent="retriever">
+                <span class="agent-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"></circle><path d="m15 15 4.5 4.5M8 10.5h5M10.5 8v5"></path></svg>
+                </span>
+                <div class="agent-copy"><strong>检索员</strong><span data-agent-profile-label="retriever">证据优先</span></div>
+                <span class="agent-state">待命</span>
+              </div>
+              <span class="agent-connector" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"></path></svg></span>
+              <div class="agent-node" data-agent="summarizer">
+                <span class="agent-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h10M5 15h14M5 20h8"></path></svg>
+                </span>
+                <div class="agent-copy"><strong>总结员</strong><span data-agent-profile-label="summarizer">标准纪要</span></div>
+                <span class="agent-state">待命</span>
+              </div>
+              <span class="agent-connector" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"></path></svg></span>
+              <div class="agent-node" data-agent="tasker">
+                <span class="agent-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="m8 12 2.3 2.3L16 8.7"></path></svg>
+                </span>
+                <div class="agent-copy"><strong>任务拆解员</strong><span data-agent-profile-label="tasker">负责人优先</span></div>
+                <span class="agent-state">待命</span>
+              </div>
+              <span class="agent-connector" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"></path></svg></span>
+              <div class="agent-node" data-agent="reviewer">
+                <span class="agent-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.8 8.2 7 10 4.2-1.8 7-5.5 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                </span>
+                <div class="agent-copy"><strong>检查员</strong><span data-agent-profile-label="reviewer">标准检查</span></div>
+                <span class="agent-state">待命</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="workspace" aria-label="会议分析工作区">
+            <article class="panel input-panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <span class="step-number">01</span>
+                  <div><h2>导入讨论原文</h2><p>支持 TXT、Markdown、DOCX、SRT 与 VTT 转写稿。</p></div>
+                </div>
+                <button class="text-button" id="loadSampleBtn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path></svg>
+                  载入示例
+                </button>
+              </div>
+
+              <div class="source-wrap">
+                <label class="sr-only" for="sourceText">会议或讨论原文</label>
+                <textarea
+                  id="sourceText"
+                  placeholder="粘贴会议记录、组会讨论、项目评审或实验复盘原文……"
+                  spellcheck="false"
+                  aria-describedby="charHint"
+                ></textarea>
+                <div class="source-toolbar">
+                  <span class="char-counter" id="charCounter">0 / 20,000</span>
+                  <span class="toolbar-divider" aria-hidden="true"></span>
+                  <span class="char-hint" id="charHint">建议输入 50 字以上</span>
+                  <span class="long-text-badge" id="mapReduceBadge" hidden>Map-Reduce 已启用</span>
+                  <button class="text-button compact" id="clearBtn" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+                    清空
+                  </button>
+                </div>
+              </div>
+
+              <label class="drop-zone" id="dropZone" for="fileInput">
+                <input id="fileInput" type="file" accept=".txt,.md,.docx,.srt,.vtt,text/plain,text/markdown" />
+                <span class="drop-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"></path><path d="M5 14v5h14v-5"></path></svg>
+                </span>
+                <span><strong>拖入文稿</strong><small>TXT · MD · DOCX · SRT · VTT</small></span>
+                <span class="file-name" id="fileName">未选择文件</span>
+              </label>
+
+              <div class="input-actions">
+                <div class="mode-indicator" id="modeIndicator">
+                  <span class="mode-dot"></span>
+                  <span id="modeText">本地协作 · 不需要 Key</span>
+                </div>
+                <button class="primary-button" id="generateBtn" type="button">
+                  <span class="button-label">开始本地协作</span>
+                  <span class="button-spinner" aria-hidden="true"></span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="panel result-panel" id="resultPanel">
+              <div class="panel-header result-header">
+                <div class="panel-title">
+                  <span class="step-number">02</span>
+                  <div><h2>核验与汇聚</h2><p id="resultSubtitle">结论、分歧、证据与轨迹会在这里汇总。</p></div>
+                </div>
+                <div class="result-actions" id="resultActions" hidden>
+                  <button class="icon-action" id="copyResultBtn" type="button" aria-label="复制当前内容" title="复制当前内容">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"></rect><path d="M16 8V5H5v11h3"></path></svg>
+                  </button>
+                  <button class="icon-action" id="downloadResultBtn" type="button" aria-label="下载 Markdown" title="下载 Markdown">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="result-stage">
+                <div class="empty-state" id="emptyState">
+                  <div class="empty-visual" aria-hidden="true">
+                    <span class="visual-orbit orbit-a"></span>
+                    <span class="visual-orbit orbit-b"></span>
+                    <span class="visual-center"><svg viewBox="0 0 32 32"><path d="M8 11h16M8 16h11M8 21h14"></path></svg></span>
+                    <i class="visual-dot dot-a"></i><i class="visual-dot dot-b"></i><i class="visual-dot dot-c"></i>
+                  </div>
+                  <p class="empty-eyebrow">TRACEABLE INTELLIGENCE</p>
+                  <h3>先放下一段真实的讨论</h3>
+                  <p>分析完成后，你可以点击引用回到原文，把不确定项交给检查员继续核实。</p>
+                  <button class="secondary-button" id="emptyDemoBtn" type="button">体验示例<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></button>
+                </div>
+
+                <div class="loading-state" id="loadingState" hidden aria-live="polite">
+                  <div class="loader-visual" aria-hidden="true"><span class="loader-ring"></span><span class="loader-mark">4</span></div>
+                  <p class="empty-eyebrow">AGENTS AT WORK</p>
+                  <h3 id="loadingTitle">正在读取原文</h3>
+                  <p id="loadingDescription">检索员正在定位关键事实与证据。</p>
+                  <div class="loading-progress"><span id="loadingProgress"></span></div>
+                  <div class="loading-meta">
+                    <span id="loadingStage">第 1 / 4 阶段</span>
+                    <span id="liveMetrics">0 tokens · 0.0s</span>
+                  </div>
+                  <pre class="stream-preview" id="streamPreview" aria-label="流式输出预览"></pre>
+                </div>
+
+                <div class="error-state" id="errorState" hidden role="alert">
+                  <span class="error-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"></path><path d="M12 9v5M12 17.5v.5"></path></svg></span>
+                  <p class="empty-eyebrow">REQUEST INTERRUPTED</p>
+                  <h3>这次连接没有完成</h3>
+                  <p id="errorMessage">请检查 API 配置后重试。</p>
+                  <details class="partial-error-trace" id="partialErrorTrace" hidden>
+                    <summary>查看已完成角色的记录</summary>
+                    <div id="partialTraceText"></div>
+                  </details>
+                  <div class="error-actions">
+                    <button class="primary-button small" id="retryBtn" type="button">重新尝试</button>
+                    <button class="text-button" id="useDemoBtn" type="button">切回本地协作</button>
+                  </div>
+                </div>
+
+                <div class="result-content" id="resultContent" hidden>
+                  <div class="result-masthead">
+                    <div>
+                      <div class="result-badges">
+                        <span class="result-mode-badge" id="resultModeBadge">本地分析</span>
+                        <span class="checked-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"></path></svg>已交叉复核</span>
+                        <span class="template-badge" id="resultTemplateBadge">常规会议</span>
+                      </div>
+                      <h3 class="sr-only" id="resultTitle">结构化结果</h3>
+                      <div class="result-meta">
+                        <span id="resultDate"></span><span class="meta-dot"></span><span id="resultSource">原文</span><span class="meta-dot"></span><span id="resultStats">0 条引用</span>
+                      </div>
+                    </div>
+                    <button class="copy-link" id="copySummaryBtn" type="button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"></rect><path d="M16 8V5H5v11h3"></path></svg>
+                      复制结果
+                    </button>
+                  </div>
+
+                  <div class="result-tabs" role="tablist" aria-label="结果分类">
+                    <button class="result-tab active" id="summaryTabBtn" type="button" role="tab" aria-selected="true" aria-controls="summaryPane" data-tab="summary">结构化纪要</button>
+                    <button class="result-tab" id="conflictsTabBtn" type="button" role="tab" aria-selected="false" aria-controls="conflictsPane" data-tab="conflicts">分歧与争议 <span id="conflictCountBadge">0</span></button>
+                    <button class="result-tab" id="evidenceTabBtn" type="button" role="tab" aria-selected="false" aria-controls="evidencePane" data-tab="evidence">依据与不确定 <span id="evidenceCountBadge">0</span></button>
+                    <button class="result-tab" id="traceTabBtn" type="button" role="tab" aria-selected="false" aria-controls="tracePane" data-tab="trace">协作过程 <span>4</span></button>
+                  </div>
+
+                  <div class="tab-pane active" id="summaryPane" role="tabpanel" aria-labelledby="summaryTabBtn">
+                    <div class="confidence-legend" aria-label="置信度图例">
+                      <span><i class="conf-dot explicit"></i>原文明确</span>
+                      <span><i class="conf-dot inferred"></i>上下文推导</span>
+                      <span><i class="conf-dot missing"></i>缺失待确认</span>
+                    </div>
+                    <div class="summary-body" id="summaryBody"></div>
+                  </div>
+
+                  <div class="tab-pane" id="conflictsPane" role="tabpanel" aria-labelledby="conflictsTabBtn" hidden>
+                    <div class="conflict-list" id="conflictList"></div>
+                  </div>
+
+                  <div class="tab-pane" id="evidencePane" role="tabpanel" aria-labelledby="evidenceTabBtn" hidden>
+                    <div class="evidence-grid">
+                      <section>
+                        <div class="pane-heading">
+                          <div><h4>待确认事项</h4><p>可以直接补充负责人、截止时间或说明，并立即重新校验。</p></div>
+                          <div class="pane-heading-actions">
+                            <button class="small-outline-button" id="addEvidenceBtn" type="button">补充缺失信息</button>
+                            <button class="small-outline-button" id="reviseResultBtn" type="button">按检查意见修订</button>
+                          </div>
+                        </div>
+                        <div class="uncertainty-list" id="uncertaintyList"></div>
+                      </section>
+                      <section>
+                        <div class="pane-heading"><div><h4>证据索引</h4><p>所有被结果引用的原文行。</p></div></div>
+                        <div class="evidence-list" id="evidenceList"></div>
+                      </section>
+                    </div>
+                  </div>
+
+                  <div class="tab-pane" id="tracePane" role="tabpanel" aria-labelledby="traceTabBtn" hidden>
+                    <div class="trace-list" id="traceList"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="todo-panel" id="todoPanel" aria-labelledby="todoTitle" hidden>
+            <div class="todo-header">
+              <div class="todo-heading">
+                <p class="section-kicker">已经确定的行动</p>
+                <h2 id="todoTitle">已经确定的行动</h2>
+                <p>勾选后自动沉底；支持筛选、编辑、手动新增和日历导出。</p>
+              </div>
+              <div class="todo-progress-card">
+                <div class="todo-progress-ring" id="todoProgressRing"><span><strong id="taskDoneCount">0</strong><small>/ <span id="taskCountBadge">0</span></small></span></div>
+                <div class="todo-progress-copy"><span>完成进度</span><strong id="todoProgressText">等待开始</strong></div>
+              </div>
+            </div>
+            <div class="todo-toolbar">
+              <div class="todo-filters" role="group" aria-label="筛选待办">
+                <button class="filter-chip active" type="button" data-todo-filter="all" aria-pressed="true">全部</button>
+                <button class="filter-chip" type="button" data-todo-filter="open" aria-pressed="false">未完成</button>
+                <button class="filter-chip" type="button" data-todo-filter="done" aria-pressed="false">已完成</button>
+                <button class="filter-chip" type="button" data-todo-filter="high" aria-pressed="false">高优先级</button>
+                <select id="todoOwnerFilter" class="todo-owner-filter" aria-label="按负责人筛选">
+                  <option value="all">全部负责人</option>
+                </select>
+                <label class="todo-sort-control">
+                  <span>排序</span>
+                  <select id="todoSortSelect" class="todo-owner-filter" aria-label="已经确定的行动排序方式">
+                    <option value="timePriority">时间 + 优先级</option>
+                    <option value="priorityTime">优先级 + 时间</option>
+                    <option value="manual">生成顺序</option>
+                  </select>
+                </label>
+              </div>
+              <div class="todo-actions">
+                <button class="text-button compact" id="addTaskBtn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  新增
+                </button>
+                <button class="text-button compact" id="exportCsvBtn" type="button">CSV</button>
+                <button class="text-button compact" id="exportIcsBtn" type="button">ICS</button>
+                <button class="text-button compact" id="resetTodosBtn" type="button">重置进度</button>
+                <button class="text-button compact" id="copyTasksBtn" type="button">复制</button>
+              </div>
+            </div>
+            <div class="todo-status-row">
+              <span class="todo-status-dot"></span>
+              <span id="todoStatusText">共 0 项待办</span>
+            </div>
+            <div class="todo-list" id="todoList"></div>
+          </section>
+
+          <footer class="page-footer">
+            <p>面向高校与科研团队的顺序智能体协作工作台</p>
+            <p><span></span> 原文与结果默认仅保留在当前页面</p>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="app-dialog source-dialog" id="sourceDialog" aria-labelledby="sourceDialogTitle">
+      <div class="dialog-header">
+        <div><p class="section-kicker">SOURCE TRACE</p><h2 id="sourceDialogTitle">原文定位</h2></div>
+        <button class="icon-action" id="closeSourceDialogBtn" type="button" aria-label="关闭原文定位">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+      <div class="source-dialog-meta" id="sourceDialogMeta"></div>
+      <div class="source-context" id="sourceContext"></div>
+      <div class="dialog-footer"><button class="secondary-button" id="sourceDialogDoneBtn" type="button">完成核验</button></div>
+    </dialog>
+
+    <dialog class="app-dialog task-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+      <form id="taskForm">
+        <div class="dialog-header">
+          <div><p class="section-kicker">ACTION ITEM</p><h2 id="taskDialogTitle">编辑待办</h2></div>
+          <button class="icon-action" id="closeTaskDialogBtn" type="button" aria-label="关闭待办编辑">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <label class="dialog-field">任务标题<textarea id="taskTitleInput" rows="3" required maxlength="300"></textarea></label>
+        <div class="dialog-grid">
+          <label class="dialog-field">负责人<input id="taskOwnerInput" maxlength="40" placeholder="待确认" /></label>
+          <label class="dialog-field">截止时间<input id="taskDueInput" maxlength="60" placeholder="例如：11 月 28 日" /></label>
+          <label class="dialog-field">优先级<select id="taskPriorityInput"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select></label>
+        </div>
+        <p class="dialog-error" id="taskFormError" role="alert" hidden></p>
+        <div class="dialog-footer">
+          <button class="text-button" id="cancelTaskDialogBtn" type="button">取消</button>
+          <button class="primary-button small" id="saveTaskBtn" type="submit">保存待办</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="app-dialog resolution-dialog" id="resolutionDialog" aria-labelledby="resolutionDialogTitle">
+      <form id="resolutionForm">
+        <div class="dialog-header">
+          <div><p class="section-kicker">RESOLVE GAP</p><h2 id="resolutionDialogTitle">补充缺失信息</h2></div>
+          <button class="icon-action" id="closeResolutionDialogBtn" type="button" aria-label="关闭补充信息">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <p class="resolution-intro" id="resolutionIntro">补充后系统会重新检查缺失字段。人工补充不会伪装成原文原句。</p>
+        <label class="dialog-field">补充说明<textarea id="resolutionNoteInput" rows="3" maxlength="400" placeholder="例如：负责人已由项目组确认；截止时间确认为 12 月 8 日"></textarea></label>
+        <div class="dialog-grid resolution-grid">
+          <label class="dialog-field">关联行动
+            <select id="resolutionTaskSelect">
+              <option value="">不关联具体行动</option>
+            </select>
+          </label>
+          <label class="dialog-field">补充负责人<input id="resolutionOwnerInput" maxlength="40" placeholder="可选" /></label>
+          <label class="dialog-field">补充截止时间<input id="resolutionDueInput" maxlength="60" placeholder="可选，例如：12 月 8 日" /></label>
+        </div>
+        <label class="dialog-field">原文依据编号
+          <input id="resolutionSourceInput" maxlength="12" placeholder="可选，例如 S12" />
+        </label>
+        <p class="dialog-help">填写原文编号时，该补充会作为可定位依据；不填写则标记为“人工补充”。</p>
+        <p class="dialog-error" id="resolutionFormError" role="alert" hidden></p>
+        <div class="dialog-footer">
+          <button class="text-button" id="cancelResolutionDialogBtn" type="button">取消</button>
+          <button class="primary-button small" id="saveResolutionBtn" type="submit">补充并重新校验</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="app-dialog guide-dialog" id="guideDialog" aria-labelledby="guideDialogTitle">
+      <div class="dialog-header">
+        <div><p class="section-kicker">QUICK GUIDE</p><h2 id="guideDialogTitle">如何使用工作台</h2></div>
+        <button class="icon-action" id="closeGuideDialogBtn" type="button" aria-label="关闭说明">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+      <div class="guide-dialog-content">
+        <div><span>01</span><p><strong>选择模板与引擎</strong>本地模式无需 Key；API 模式支持流式调用和更丰富的结构化输出。</p></div>
+        <div><span>02</span><p><strong>导入并生成</strong>超过 5,000 字时自动启用分段归并；DOCX 在浏览器内解析。</p></div>
+        <div><span>03</span><p><strong>核验引用</strong>点击结论后的 S 编号，回到原文检查上下文和置信度。</p></div>
+        <div><span>04</span><p><strong>闭环行动</strong>编辑待办、筛选负责人或优先级，并导出 CSV、ICS、Markdown 或完整会话包。</p></div>
+      </div>
+      <div class="dialog-footer"><button class="primary-button small" id="guideDialogDoneBtn" type="button">开始使用</button></div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
